@@ -175,13 +175,15 @@ section a { color: var(--accent) }
 <script>
 // 스크립트가 꺼져 있으면 모든 언어가 차례로 보인다
 const sections = [...document.querySelectorAll('section')], links = [...document.querySelectorAll('nav a')];
+// 주소의 #이 본문까지 화면을 내려 언어 단추를 가리지 않게 한다
+sections.forEach((it) => { it.dataset.code = it.id; it.removeAttribute('id'); });
 function show() {
-  const asked = location.hash.slice(1), known = sections.map((it) => it.id);
+  const asked = location.hash.slice(1), known = sections.map((it) => it.dataset.code);
   const code = [asked, ...navigator.languages.map((it) => it.slice(0, 2)), 'en'].find((it) => known.includes(it));
-  sections.forEach((it) => { it.hidden = it.id !== code; });
+  sections.forEach((it) => { it.hidden = it.dataset.code !== code; });
   links.forEach((it) => it.hash === '#' + code ? it.setAttribute('aria-current', 'true') : it.removeAttribute('aria-current'));
   document.documentElement.lang = code;
-  document.title = 'SumRolo ' + document.querySelector('#' + code + ' h1 span').textContent;
+  document.title = 'SumRolo ' + document.querySelector('section:not([hidden]) h1 span').textContent;
   scrollTo(0, 0);
 }
 addEventListener('hashchange', show); show();
